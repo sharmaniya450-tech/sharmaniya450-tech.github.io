@@ -1,0 +1,42 @@
+# Niya Sharma portfolio: local copy
+
+A full offline mirror of https://niyasharma.framer.website: 16 pages, plus every script, font, image and CMS data file it uses (about 26 MB).
+
+## Run it
+
+```bash
+cd niya-website
+python3 serve.py
+```
+
+Open http://localhost:8000 (or `python3 serve.py 3000` for another port).
+
+Use the server rather than double-clicking `index.html`. Framer's runtime (animations, smooth scroll, the Work/Blog CMS lists, client-side navigation) only runs over http. If you open the files directly, the pages show their server-rendered HTML and the links still go between local `.html` files, but nothing is interactive.
+
+## Pages
+
+| URL | File |
+|---|---|
+| `/` | `index.html` |
+| `/about`, `/contact`, `/work`, `/blog`, `/404` | `about.html`, … |
+| `/work/{braven,lumina,goldie,sophia,zolly,flora}` | `work/*.html` |
+| `/blog/<slug>` (4 posts) | `blog/*.html` |
+
+External links (Behance, LinkedIn, Resume on Google Drive, mailto) go to the live sites as before.
+
+## What was changed from the live site
+
+- All `framerusercontent.com` assets now point at the local `_assets/` folder.
+- Internal links point at the local `.html` files.
+- Framer's analytics script and its on-page editor bar are removed.
+- A small inline script in each page's `<head>` lets Framer's runtime resolve local asset paths.
+
+## Refresh from the live site
+
+After you republish in Framer:
+
+```bash
+rm -rf niya-website.bak && mv niya-website niya-website.bak
+python3 niya-website.bak/update_from_live.py "$PWD/niya-website"
+cp niya-website.bak/serve.py niya-website.bak/README.md niya-website/
+```
