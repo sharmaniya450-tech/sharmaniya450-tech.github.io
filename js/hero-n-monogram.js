@@ -36,11 +36,12 @@ const GAP_RATIO = 36 / 360;          // 36px gap at the 360px desktop height
 const WORDMARK_GAP_RATIO = 24 / 360; // space between the N's right foot and "ARRATIVES"
 /** Same breakpoint as hero.css: at or below it the wordmark sits under the N instead of beside it. */
 const NARROW = matchMedia("(max-width: 720px)");
-const INTRO_KEY = "hnm-intro-played";
-const INTRO_DELAY_MS = 700;              // a beat with the three buildings apart before the N forms
+/** Phone loop: buildings apart → the N forms and fades to white → hold → apart again, on repeat. */
+const LOOP_APART_MS = 1800;              // the three buildings standing apart
+const LOOP_FORMED_MS = 3400;             // the N forming, fading to white, then holding
 /**
- * Phones and other no-hover devices: no hover means no reveal, so the N forms on its own
- * (once per visit), the drawings fade out to a solid white N, and there is no interaction.
+ * Phones and other no-hover devices: no hover means no reveal, so the N forms on its own in a
+ * loop (buildings apart → N → solid white N → apart again), with no interaction.
  * On phones (≤720px) the finished N is shown at 30% opacity (hero.css).
  */
 const STATIC = matchMedia("(max-width: 720px), (hover: none)");
@@ -244,18 +245,9 @@ export class HeroNMonogram {
       root.setAttribute("aria-label", "Narratives by Niya: the letter N built from three buildings — India Gate, PK Kelkar Library and the Mathildenhöhe tower");
       this.frameEls.forEach(el => { el.tabIndex = -1; });
       this.assembled = false;            // force a fresh assemble below
-      if (this.shouldPlayIntro()) {
-        // first landing in this visit: three buildings stand apart, then the middle one tilts into the N
-        this.root.classList.remove("is-assembled");
-        this.layout(true);
-        clearTimeout(this.introTimer);
-        this.introTimer = setTimeout(() => { if (this.static) this.setAssembled(true); }, INTRO_DELAY_MS);
-      } else {
-        this.setAssembled(true);
-        this.group.settle();             // later visits: arrives already formed
-      }
+      this.startLoop();
     } else {
-      clearTimeout(this.introTimer);
+      this.stopLoop();
       root.tabIndex = 0;
       root.setAttribute("role", "button");
       root.setAttribute("aria-label", "Narratives by Niya monogram — three buildings that assemble into the letter N. Press to assemble.");
@@ -265,16 +257,31 @@ export class HeroNMonogram {
     }
   }
 
-  /** Phones play the N forming once per visit (browser session), never with reduced motion. */
-  shouldPlayIntro() {
-    if (this.introChecked) return false;
-    this.introChecked = true;
-    if (this.reducedMotion.matches) return false;
-    try {
-      if (sessionStorage.getItem(INTRO_KEY)) return false;
-      sessionStorage.setItem(INTRO_KEY, "1");
-    } catch (e) { /* storage blocked: just play it */ }
-    return true;
+  /**
+   * Phones: the N forms and comes apart on repeat. Reduced motion shows the finished N, still.
+   * The loop waits while the tab is hidden so it never runs unseen.
+   */
+  startLoop() {
+    this.stopLoop();
+    if (this.reducedMotion.matches) {
+      this.setAssembled(true);
+      this.group.settle();
+      return;
+    }
+    this.root.classList.remove("is-assembled");
+    this.layout(true);                   // start with the three buildings apart
+    const step = () => {
+      if (!this.static) return;
+      if (document.hidden) { this.loopTimer = setTimeout(step, 500); return; }
+      const next = !this.assembled;
+      this.setAssembled(next);
+      this.loopTimer = setTimeout(step, next ? LOOP_FORMED_MS : LOOP_APART_MS);
+    };
+    this.loopTimer = setTimeout(step, LOOP_APART_MS);
+  }
+
+  stopLoop() {
+    clearTimeout(this.loopTimer);
   }
 
   /** @param {boolean} on */
@@ -375,6 +382,6 @@ export class HeroNMonogram {
       }
     });
 
-    this.reducedMotion.addEventListener("change", () => this.layout(true));
+    this.reducedMotion.addEventListener("change", () => { if (this.static) this.startLoop(); else this.layout(true); });
   }
 }

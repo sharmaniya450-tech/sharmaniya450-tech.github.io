@@ -236,10 +236,12 @@ a { color: inherit; }
 
 /* The three strokes as one layer, so dimming the N (phones) dims it as a single letter
    with no brighter seams where the strokes overlap. Same box as the stage: layout unchanged. */
-.hnm__letter { position: absolute; inset: 0; transition: opacity .5s ease .35s; }
+.hnm__letter { position: absolute; inset: 0; transition: opacity .35s ease; }
+/* dims only once the N has formed; brightens straight away when it comes apart */
+.hnm.is-assembled .hnm__letter { transition: opacity .5s ease .35s; }
 
-/* Phones / no-hover devices — a static showcase, no labels, no interaction: the three buildings
-   stand apart, the N forms, then the drawings fade out so it ends as a solid white N */
+/* Phones / no-hover devices — no labels, no interaction, on a loop: the three buildings stand
+   apart, the N forms, the drawings fade out to a solid white N, then it comes apart again */
 .hnm--static.is-assembled .hnm__art { opacity: 0; transition: opacity .5s ease .35s; }
 .hnm--static .hnm__plate { display: none; }
 .hnm--static, .hnm--static .hnm__frame { cursor: default; }
