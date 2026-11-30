@@ -392,7 +392,10 @@ a { color: inherit; }
     --hnm-word-gap: 14px;
     padding-bottom: calc(var(--hnm-word-gap) + var(--hnm-word-h));   /* room for the wordmark below */
   }
-  .hnm__wordmark { left: 50%; bottom: auto; top: calc(100% + var(--hnm-word-gap)); translate: -50% 0; }
+  /* under the N, right edge on the N's right edge: sits a little right of centre */
+  .hnm__wordmark { left: auto; right: calc(50% - var(--hnm-half-n, 0px)); bottom: auto; top: calc(100% + var(--hnm-word-gap)); translate: 0 0; }
+  /* more air between the disciplines and the top of the N */
+  .disciplines { top: calc(var(--golden-line) - var(--t1) * 3.3); }
   .about__grid { grid-template-columns: 1fr; }
   .about__portrait { max-height: 70svh; }
   .footer { grid-template-columns: 1fr; justify-items: center; text-align: center; }

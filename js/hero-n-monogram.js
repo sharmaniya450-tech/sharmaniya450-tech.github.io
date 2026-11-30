@@ -36,6 +36,8 @@ const GAP_RATIO = 36 / 360;          // 36px gap at the 360px desktop height
 const WORDMARK_GAP_RATIO = 24 / 360; // space between the N's right foot and "ARRATIVES"
 /** Same breakpoint as hero.css: at or below it the wordmark sits under the N instead of beside it. */
 const NARROW = matchMedia("(max-width: 720px)");
+const INTRO_KEY = "hnm-intro-played";
+const INTRO_DELAY_MS = 700;              // a beat with the three buildings apart before the N forms
 /**
  * Phones and other no-hover devices: no hover means no reveal, so the monogram is shown
  * already assembled, with all three buildings visible inside the N, and no interaction.
@@ -172,6 +174,7 @@ export class HeroNMonogram {
     const gap = g.h * WORDMARK_GAP_RATIO;
     this.wordUnder = NARROW.matches;
     root.style.setProperty("--hnm-foot-x", `${halfN + gap}px`);
+    root.style.setProperty("--hnm-half-n", `${halfN}px`);
     const room = this.wordUnder ? vw - 2 * margin : vw / 2 - halfN - gap - margin;
     let wordW = this.wordmark.scrollWidth;
     if (wordW > room && room > 0) {
@@ -238,9 +241,18 @@ export class HeroNMonogram {
       root.setAttribute("aria-label", "Narratives by Niya: the letter N built from three buildings — India Gate, PK Kelkar Library and the Mathildenhöhe tower");
       this.frameEls.forEach(el => { el.tabIndex = -1; });
       this.assembled = false;            // force a fresh assemble below
-      this.setAssembled(true);
-      this.group.settle();               // arrives already formed — no animation on load
+      if (this.shouldPlayIntro()) {
+        // first landing in this visit: three buildings stand apart, then the middle one tilts into the N
+        this.root.classList.remove("is-assembled");
+        this.layout(true);
+        clearTimeout(this.introTimer);
+        this.introTimer = setTimeout(() => { if (this.static) this.setAssembled(true); }, INTRO_DELAY_MS);
+      } else {
+        this.setAssembled(true);
+        this.group.settle();             // later visits: arrives already formed
+      }
     } else {
+      clearTimeout(this.introTimer);
       root.tabIndex = 0;
       root.setAttribute("role", "button");
       root.setAttribute("aria-label", "Narratives by Niya monogram — three buildings that assemble into the letter N. Press to assemble.");
@@ -248,6 +260,18 @@ export class HeroNMonogram {
       root.setAttribute("aria-pressed", "false");
       this.group.settle();
     }
+  }
+
+  /** Phones play the N forming once per visit (browser session), never with reduced motion. */
+  shouldPlayIntro() {
+    if (this.introChecked) return false;
+    this.introChecked = true;
+    if (this.reducedMotion.matches) return false;
+    try {
+      if (sessionStorage.getItem(INTRO_KEY)) return false;
+      sessionStorage.setItem(INTRO_KEY, "1");
+    } catch (e) { /* storage blocked: just play it */ }
+    return true;
   }
 
   /** @param {boolean} on */

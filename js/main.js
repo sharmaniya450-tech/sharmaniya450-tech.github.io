@@ -1,5 +1,5 @@
 // @ts-check
-import { HeroNMonogram } from "./hero-n-monogram.js";
+import { HeroNMonogram } from "./hero-n-monogram.js?v=2";
 
 const mount = /** @type {HTMLElement | null} */ (document.querySelector("[data-hero-n-monogram]"));
 if (mount) {
