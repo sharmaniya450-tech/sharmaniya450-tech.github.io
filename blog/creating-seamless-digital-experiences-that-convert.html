@@ -121,6 +121,11 @@
 [data-framer-name$=" - Black"]:has(> [data-framer-name="Menu"]),
 [data-framer-name="Mobile - White"]:has(> [data-framer-name="Menu"]) { background-color: #FFFFFF !important; }
 [data-framer-name="Mobile - White"]:has(> [data-framer-name="Menu"]) .framer-text { color: #000000 !important; --framer-text-color: #000000 !important; }
+/* phone menu (open): no duplicate "Close" in the middle (it's the Resume link relabelled), no Blog, no X (Twitter) */
+[data-framer-name^="Mobile Open"] .framer-jl7n5c-container,
+[data-framer-name="Mobile Menu"] .framer-605ga8-container,
+[data-framer-name="Mobile Menu"] .framer-605ga8-container + [data-framer-name="Line"],
+[data-framer-name="Mobile Menu"] [data-framer-name="X (Twitter)"] { display: none !important; }
 /* footer "Back to top": only its own label is clickable, and it sits above the "niya" mark and the link
    column that overlap its row on tablet and phone layouts */
 .framer-18xnluq { position: relative; z-index: 3; pointer-events: none; }
