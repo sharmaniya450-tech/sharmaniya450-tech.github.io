@@ -101,6 +101,8 @@ a { color: inherit; }
 .topbar a:not(.brand):hover::after,
 .topbar a:focus-visible::after { transform: scaleX(1); }
 .topbar a:focus-visible { outline: none; }
+/* the page you're on: a solid 2px underline that stays */
+.topbar a[aria-current="page"]::after { transform: scaleX(1); height: 2px; bottom: -6px; transition: none; }
 
 /* ---------------------------------------------------------------- hero */
 .hero {

@@ -43,6 +43,13 @@ import re as _re
 HEADER_HOME_CSS = """<style id="niya-header-home">
 /* header: "Home" in place of the niya logo, same size and weight as Works / Resume / Contact */
 [data-framer-name="Logo"] .framer-text { font-size: 16px !important; font-weight: 600 !important; letter-spacing: -0.03em !important; line-height: 1.2 !important; }
+/* the page you're on: a solid underline under its header link (Framer flags it with data-framer-page-link-current) */
+[data-framer-name="Menu"] a[data-framer-page-link-current="true"] .framer-text { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; }
+</style>
+"""
+# project pages (work/*) belong to Works, which Framer doesn't flag as current there
+HEADER_WORKS_CSS = """<style id="niya-header-works">
+[data-framer-name="Menu"] a[href$="work"] .framer-text { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; }
 </style>
 """
 def brand_fixes(site):
@@ -64,8 +71,12 @@ def brand_fixes(site):
                 t = _re.sub(r'\s+target="_blank"', "", t)          # same tab for every link
                 # header logo "niya ®" → "Home", sized like the other header links
                 t = _re.sub(r'(data-styles-preset="DzRUycpY7"[^>]*>)niya ®(</a>)', r"\1Home\2", t)
+                t = _re.sub(r'<style id="niya-header-home">.*?</style>\n', lambda m: HEADER_HOME_CSS, t, flags=_re.S)   # refresh an older copy
                 if 'id="niya-header-home"' not in t and os.path.basename(path) not in ("index.html", "404.html"):
                     t = t.replace("</head>", HEADER_HOME_CSS + "</head>", 1)
+                if ('id="niya-header-works"' not in t and os.path.basename(os.path.dirname(path)) == "work"
+                        and os.path.basename(path).endswith(".html")):
+                    t = t.replace("</head>", HEADER_WORKS_CSS + "</head>", 1)
             if t != s:
                 open(path, "w", encoding="utf-8").write(t)
                 n += 1

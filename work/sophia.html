@@ -115,6 +115,11 @@
 <style>#__framer-badge-container{display:none!important}</style><style id="niya-header-home">
 /* header: "Home" in place of the niya logo, same size and weight as Works / Resume / Contact */
 [data-framer-name="Logo"] .framer-text { font-size: 16px !important; font-weight: 600 !important; letter-spacing: -0.03em !important; line-height: 1.2 !important; }
+/* the page you're on: a solid underline under its header link (Framer flags it with data-framer-page-link-current) */
+[data-framer-name="Menu"] a[data-framer-page-link-current="true"] .framer-text { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; }
+</style>
+<style id="niya-header-works">
+[data-framer-name="Menu"] a[href$="work"] .framer-text { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; }
 </style>
 </head>
 <body>
