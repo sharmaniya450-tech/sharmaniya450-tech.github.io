@@ -223,6 +223,69 @@ section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-track { backgr
 section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-thumb { background: rgba(18, 18, 18, .34) !important; border-radius: 3px; }
 section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-thumb:hover { background: rgba(18, 18, 18, .55) !important; }
 </style>
+<script id="niya-contact-form">
+(function () {
+  var TO = "https://formsubmit.co/ajax/sharmaniya450@gmail.com";
+  var FIELDS = ["First Name", "Last Name", "Email", "Message"];
+  function label(form, text) {
+    var p = form.querySelector('button[type="submit"] p.framer-text');
+    if (!p) return;
+    if (!p.dataset.niyaLabel) p.dataset.niyaLabel = p.textContent;
+    p.textContent = text || p.dataset.niyaLabel;
+  }
+  function field(form, name) { return form.querySelector('[name="' + name + '"]'); }
+  async function send(form) {
+    if (form.dataset.niyaSending) return;
+    var email = field(form, "Email"), msg = field(form, "Message");
+    if (email && !email.value.trim()) { email.focus(); return; }
+    if (email && !email.checkValidity()) { email.reportValidity(); return; }
+    if (msg && !msg.value.trim()) { msg.focus(); return; }
+    var data = {};
+    FIELDS.forEach(function (n) { var el = field(form, n); if (el) data[n] = el.value.trim(); });
+    var who = [data["First Name"], data["Last Name"]].filter(Boolean).join(" ") || data["Email"];
+    data._subject = "New message from your portfolio: " + who;
+    data._replyto = data["Email"];
+    data._template = "table";
+    data._captcha = "false";
+    data._honey = "";
+    form.dataset.niyaSending = "1";
+    label(form, "SENDING…");
+    try {
+      var r = await fetch(TO, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || String(j.success) !== "true") throw new Error(j.message || "send failed");
+      form.reset();
+      FIELDS.forEach(function (n) {   // native setter: Framer wraps the inputs' value property
+        var el = field(form, n); if (!el) return;
+        var proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, "value").set.call(el, "");
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      label(form, "SENT ✓");
+    } catch (e) {
+      console.error("contact form:", e);
+      label(form, "COULDN'T SEND, TRY AGAIN");
+    }
+    delete form.dataset.niyaSending;
+    setTimeout(function () { label(form); }, 5000);
+  }
+  // capture phase: runs before Framer's own handlers, which would post to Framer's backend
+  addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form.matches || !form.matches("form[data-framer-form]")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    send(form);
+  }, true);
+  addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (e.key !== "Enter" || !t.closest || t instanceof HTMLTextAreaElement) return;
+    var form = t.closest("form[data-framer-form]");
+    if (!form) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    send(form);
+  }, true);
+})();
+</script>
 </head>
 <body>
 	

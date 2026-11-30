@@ -31,6 +31,12 @@ TEXT_FIXES = [
     ("Taylor ®", "niya ®"),
     ("hello@kimadavidson.com", "sharmaniya450@gmail.com"),
     ("openInNewTab:!0", "openInNewTab:!1"),
+    ("placeholder:`taylor`", "placeholder:`Niya`"),                    # contact form placeholders
+    ("placeholder:`barbara`", "placeholder:`Sharma`"),
+    ("placeholder:`taylor@gmail.com`", "placeholder:`sharmaniya450@gmail.com`"),
+    ('placeholder="taylor"', 'placeholder="Niya"'),
+    ('placeholder="barbara"', 'placeholder="Sharma"'),
+    ('placeholder="taylor@gmail.com"', 'placeholder="sharmaniya450@gmail.com"'),
     ("href:`https://www.behance.net/`", "href:`https://www.behance.net/c9276ac3`"),   # placeholder socials in the menu → Niya's
     ("href:`https://www.linkedin.com/`", "href:`https://www.linkedin.com/in/niya-sharma-326697139/`"),
     ('"data-styles-preset":`DzRUycpY7`,children:`niya ®`', '"data-styles-preset":`DzRUycpY7`,children:`Home`'),   # header logo → Home
@@ -86,6 +92,72 @@ HEADER_HOME_CSS = r"""<style id="niya-header-home">
 })();
 </script>
 """
+# The contact form: Framer's own form backend doesn't serve this copy, so messages go to Niya's inbox through
+# FormSubmit (formsubmit.co). The first message ever sent triggers a one-time "Activate form" email to her.
+FORM_JS = r"""<script id="niya-contact-form">
+(function () {
+  var TO = "https://formsubmit.co/ajax/sharmaniya450@gmail.com";
+  var FIELDS = ["First Name", "Last Name", "Email", "Message"];
+  function label(form, text) {
+    var p = form.querySelector('button[type="submit"] p.framer-text');
+    if (!p) return;
+    if (!p.dataset.niyaLabel) p.dataset.niyaLabel = p.textContent;
+    p.textContent = text || p.dataset.niyaLabel;
+  }
+  function field(form, name) { return form.querySelector('[name="' + name + '"]'); }
+  async function send(form) {
+    if (form.dataset.niyaSending) return;
+    var email = field(form, "Email"), msg = field(form, "Message");
+    if (email && !email.value.trim()) { email.focus(); return; }
+    if (email && !email.checkValidity()) { email.reportValidity(); return; }
+    if (msg && !msg.value.trim()) { msg.focus(); return; }
+    var data = {};
+    FIELDS.forEach(function (n) { var el = field(form, n); if (el) data[n] = el.value.trim(); });
+    var who = [data["First Name"], data["Last Name"]].filter(Boolean).join(" ") || data["Email"];
+    data._subject = "New message from your portfolio: " + who;
+    data._replyto = data["Email"];
+    data._template = "table";
+    data._captcha = "false";
+    data._honey = "";
+    form.dataset.niyaSending = "1";
+    label(form, "SENDING…");
+    try {
+      var r = await fetch(TO, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || String(j.success) !== "true") throw new Error(j.message || "send failed");
+      form.reset();
+      FIELDS.forEach(function (n) {   // native setter: Framer wraps the inputs' value property
+        var el = field(form, n); if (!el) return;
+        var proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, "value").set.call(el, "");
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      label(form, "SENT ✓");
+    } catch (e) {
+      console.error("contact form:", e);
+      label(form, "COULDN'T SEND, TRY AGAIN");
+    }
+    delete form.dataset.niyaSending;
+    setTimeout(function () { label(form); }, 5000);
+  }
+  // capture phase: runs before Framer's own handlers, which would post to Framer's backend
+  addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form.matches || !form.matches("form[data-framer-form]")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    send(form);
+  }, true);
+  addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (e.key !== "Enter" || !t.closest || t instanceof HTMLTextAreaElement) return;
+    var form = t.closest("form[data-framer-form]");
+    if (!form) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    send(form);
+  }, true);
+})();
+</script>
+"""
 def brand_fixes(site):
     n = 0
     for root, _, files in os.walk(site):
@@ -107,6 +179,9 @@ def brand_fixes(site):
                 t = _re.sub(r'(data-styles-preset="DzRUycpY7"[^>]*>)niya ®(</a>)', r"\1Home\2", t)
                 t = _re.sub(r'<style id="niya-header-home">.*?</style>\n(<script id="niya-header-current">.*?</script>\n)?', lambda m: HEADER_HOME_CSS, t, flags=_re.S)   # refresh an older copy
                 t = _re.sub(r'<style id="niya-header-works">.*?</style>\n', "", t, flags=_re.S)   # superseded by the script
+                t = _re.sub(r'<script id="niya-contact-form">.*?</script>\n', "", t, flags=_re.S)
+                if os.path.basename(path) not in ("index.html", "404.html"):
+                    t = t.replace("</head>", FORM_JS + "</head>", 1)
                 if 'id="niya-header-home"' not in t and os.path.basename(path) not in ("index.html", "404.html"):
                     t = t.replace("</head>", HEADER_HOME_CSS + "</head>", 1)
             if t != s:
