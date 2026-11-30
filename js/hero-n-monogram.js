@@ -42,7 +42,7 @@ const LOOP_FORMED_MS = 3400;             // the N forming, fading to white, then
 /**
  * Phones and other no-hover devices: no hover means no reveal, so the N forms on its own in a
  * loop (buildings apart → N → solid white N → apart again), with no interaction.
- * On phones (≤720px) the finished N is shown at 30% opacity (hero.css).
+ * The finished N is shown at 30% opacity (hero.css).
  */
 const STATIC = matchMedia("(max-width: 720px), (hover: none)");
 
