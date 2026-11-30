@@ -40,17 +40,43 @@ ICON_FIXES = [
     ("_assets/images/O85MjnkhMQXd7ZLBRLasJAIKxhg.png", "_assets/images/niya-favicon-white.png"),
 ]
 import re as _re
-HEADER_HOME_CSS = """<style id="niya-header-home">
+HEADER_HOME_CSS = r"""<style id="niya-header-home">
 /* header: "Home" in place of the niya logo, same size and weight as Works / Resume / Contact */
 [data-framer-name="Logo"] .framer-text { font-size: 16px !important; font-weight: 600 !important; letter-spacing: -0.03em !important; line-height: 1.2 !important; }
-/* the page you're on: a solid underline under its header link (Framer flags it with data-framer-page-link-current) */
-[data-framer-name="Menu"] a[data-framer-page-link-current="true"] .framer-text { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; }
+/* the page you're on: a solid 2px line under its header link. Drawn as its own element (not text-decoration)
+   so every browser shows it. Framer flags the current link; the script below also marks Works on project pages
+   and keeps the mark right after Framer's in-page navigation. */
+[data-framer-name="Menu"] a[data-framer-page-link-current="true"] p.framer-text,
+[data-framer-name="Menu"] a.niya-current p.framer-text { position: relative !important; overflow: visible !important; }
+[data-framer-name="Menu"] a[data-framer-page-link-current="true"] p.framer-text::after,
+[data-framer-name="Menu"] a.niya-current p.framer-text::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: currentColor; pointer-events: none;
+}
 </style>
-"""
-# project pages (work/*) belong to Works, which Framer doesn't flag as current there
-HEADER_WORKS_CSS = """<style id="niya-header-works">
-[data-framer-name="Menu"] a[href$="work"] .framer-text { text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; }
-</style>
+<script id="niya-header-current">
+(function () {
+  function section(path) {
+    path = path.replace(/\.html$/, "").replace(/\/+$/, "");
+    if (/(^|\/)work(\/|$)/.test(path)) return "/work";
+    if (/(^|\/)contact$/.test(path)) return "/contact";
+    return null;
+  }
+  var queued = false;
+  function mark() {
+    queued = false;
+    var cur = section(location.pathname);
+    document.querySelectorAll('[data-framer-name="Menu"] a[href]').forEach(function (a) {
+      var on = false;
+      try { var u = new URL(a.getAttribute("href"), location.href); on = !!cur && u.origin === location.origin && section(u.pathname) === cur && !/\/work\/./.test(u.pathname); } catch (e) {}
+      if (a.classList.contains("niya-current") !== on) a.classList.toggle("niya-current", on);
+    });
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(mark); } }
+  new MutationObserver(queue).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "href"] });
+  addEventListener("popstate", queue);
+  queue();
+})();
+</script>
 """
 def brand_fixes(site):
     n = 0
@@ -71,12 +97,10 @@ def brand_fixes(site):
                 t = _re.sub(r'\s+target="_blank"', "", t)          # same tab for every link
                 # header logo "niya ®" → "Home", sized like the other header links
                 t = _re.sub(r'(data-styles-preset="DzRUycpY7"[^>]*>)niya ®(</a>)', r"\1Home\2", t)
-                t = _re.sub(r'<style id="niya-header-home">.*?</style>\n', lambda m: HEADER_HOME_CSS, t, flags=_re.S)   # refresh an older copy
+                t = _re.sub(r'<style id="niya-header-home">.*?</style>\n(<script id="niya-header-current">.*?</script>\n)?', lambda m: HEADER_HOME_CSS, t, flags=_re.S)   # refresh an older copy
+                t = _re.sub(r'<style id="niya-header-works">.*?</style>\n', "", t, flags=_re.S)   # superseded by the script
                 if 'id="niya-header-home"' not in t and os.path.basename(path) not in ("index.html", "404.html"):
                     t = t.replace("</head>", HEADER_HOME_CSS + "</head>", 1)
-                if ('id="niya-header-works"' not in t and os.path.basename(os.path.dirname(path)) == "work"
-                        and os.path.basename(path).endswith(".html")):
-                    t = t.replace("</head>", HEADER_WORKS_CSS + "</head>", 1)
             if t != s:
                 open(path, "w", encoding="utf-8").write(t)
                 n += 1
