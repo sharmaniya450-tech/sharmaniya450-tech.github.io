@@ -6,7 +6,7 @@
 
 Customisations:
   1. index.html is the hand-built "Narratives by Niya" landing page (index.html, css/, js/, public/
-     from SOURCE) instead of Framer's home page.
+     from SOURCE) instead of Framer's home page; 404.html is the matching hand-built "page not found".
   2. Works page: "Start a Project" uses the landing page's crimson gradient and is centred under the
      project grid; footer "niya" sits bottom-left with "Back to top" centred.
   3. Every Framer page: links to "/" do a real page load, so they reach the landing page instead of
@@ -65,6 +65,7 @@ def main(site, source):
     # 1. landing page
     if site != source:
         shutil.copyfile(os.path.join(source, "index.html"), os.path.join(site, "index.html"))
+        shutil.copyfile(os.path.join(source, "404.html"), os.path.join(site, "404.html"))   # custom 404 too
         for d in ("css", "js", "public"):
             shutil.rmtree(os.path.join(site, d), ignore_errors=True)
             shutil.copytree(os.path.join(source, d), os.path.join(site, d))
@@ -77,7 +78,7 @@ def main(site, source):
             if not f.endswith(".html"):
                 continue
             path = os.path.join(root, f)
-            if os.path.relpath(path, site) == "index.html":
+            if os.path.relpath(path, site) in ("index.html", "404.html"):   # hand-built pages, not Framer
                 continue
             h = open(path, encoding="utf-8").read()
             if 'id="niya-home-link"' not in h:

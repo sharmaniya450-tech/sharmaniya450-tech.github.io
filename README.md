@@ -15,7 +15,7 @@ Open http://localhost:8000. The server gives clean URLs like the live site (`/wo
 
 ## Customisations on top of the Framer mirror
 
-1. **Home page:** the Narratives by Niya landing page (animated N monogram, golden-ratio layout).
+1. **Home page:** the Narratives by Niya landing page (animated N monogram, golden-ratio layout). `404.html` is a matching hand-built "page not found": the N with its middle stroke missing.
 2. **Works page:**
    - "Start a Project" uses the landing page's crimson → oxblood → obsidian gradient and is centred under the project grid.
    - In the footer, "niya ®" sits bottom-left and "Back to top" is centred.
