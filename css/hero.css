@@ -340,7 +340,7 @@ a { color: inherit; }
   overflow: hidden;
   background: #1c1c1c;
 }
-.about__portrait img { width: 100%; height: 100%; object-fit: cover; }
+.about__portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 53% 50%; display: block; }
 .about__statement {
   margin: 0;
   max-width: 18em;
