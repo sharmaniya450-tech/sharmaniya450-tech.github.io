@@ -121,6 +121,15 @@
 [data-framer-name$=" - Black"]:has(> [data-framer-name="Menu"]),
 [data-framer-name="Mobile - White"]:has(> [data-framer-name="Menu"]) { background-color: #FFFFFF !important; }
 [data-framer-name="Mobile - White"]:has(> [data-framer-name="Menu"]) .framer-text { color: #000000 !important; --framer-text-color: #000000 !important; }
+/* footer "Back to top": only its own label is clickable, and it sits above the "niya" mark and the link
+   column that overlap its row on tablet and phone layouts */
+.framer-18xnluq { position: relative; z-index: 3; pointer-events: none; }
+.framer-18xnluq > * { width: fit-content !important; max-width: 100%; pointer-events: auto; }
+.framer-18xnluq a { width: fit-content !important; }
+.framer-uax2wp, .framer-1aqeehi [data-framer-name^="Links"] { pointer-events: none !important; }   /* their empty boxes overlap it */
+.framer-1aqeehi [data-framer-name^="Links"] a { pointer-events: auto !important; }
+.framer-1aqeehi.framer-v-17un3n4 .framer-18xnluq { justify-content: flex-start !important; align-items: flex-start !important; }   /* phone: left, clear of the centred "niya" mark */
+.framer-1aqeehi.framer-v-17un3n4 .framer-18xnluq > * { margin-right: auto !important; margin-left: 0 !important; }
 /* the page you're on: a solid 2px line under its header link. Drawn as its own element (not text-decoration)
    so every browser shows it. Framer flags the current link; the script below also marks Works on project pages
    and keeps the mark right after Framer's in-page navigation. */
@@ -201,6 +210,17 @@
     delete form.dataset.niyaSending;
     setTimeout(function () { label(form); }, 5000);
   }
+  // "Back to top": Framer only scrolls the window, but the Works page scrolls inside its columns too
+  addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a, [data-highlight]");
+    if (!a || !/^\s*back to top/i.test(a.textContent || "")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var smooth = { top: 0, behavior: "smooth" };
+    window.scrollTo(smooth);
+    document.querySelectorAll("*").forEach(function (el) {
+      if (el.scrollTop > 0 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) el.scrollTo(smooth);
+    });
+  }, true);
   // capture phase: runs before Framer's own handlers, which would post to Framer's backend
   addEventListener("submit", function (e) {
     var form = e.target;
