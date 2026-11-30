@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet">
   <!-- root-absolute paths: GitHub Pages serves this file for a missing URL at any depth -->
-  <link rel="stylesheet" href="/css/hero.css">
+  <link rel="stylesheet" href="/css/hero.css?v=3">
   <style>
     /* 404 — the N with its middle stroke missing.
        Same golden grid as the landing page: copy in the 38.2% column, the frames in the 61.8% column,
@@ -24,7 +24,7 @@
       display: grid;
       grid-template-columns: 38.2fr 61.8fr;
       column-gap: var(--m);
-      padding: 0 var(--m);
+      padding: 0 var(--nav-x);            /* left edge lines up with "niya ®" in the header */
       align-items: start;
     }
     .nf__copy {
@@ -47,13 +47,6 @@
       font-weight: 600;
       line-height: 1.02;
       letter-spacing: -.03em;
-    }
-    .nf__text {
-      margin: 0;
-      max-width: 24em;
-      font-size: clamp(16px, 1.25vw, 18px);
-      line-height: 1.5;
-      color: var(--ink-muted);
     }
     .nf__home {
       margin-top: calc(var(--t1) * .4);
@@ -99,15 +92,6 @@
       display: grid;
       place-items: center;
     }
-    .nf__frame--missing::after {          /* where the diagonal of the N would be */
-      content: "";
-      position: absolute;
-      inset: -8% 0;
-      background: linear-gradient(to top right,
-        transparent calc(50% - .75px), rgba(245, 240, 235, .28) calc(50% - .75px),
-        rgba(245, 240, 235, .28) calc(50% + .75px), transparent calc(50% + .75px));
-      pointer-events: none;
-    }
     .nf__code {
       position: relative;
       z-index: 1;
@@ -143,7 +127,6 @@
       <div class="nf__copy">
         <p class="nf__eyebrow">Error 404</p>
         <h1 class="nf__title">Page not found</h1>
-        <p class="nf__text">This page isn’t part of the story — the N is missing a stroke. Head back and pick up the narrative from the start.</p>
         <a class="nf__home" href="/">Back home <span aria-hidden="true">→</span></a>
       </div>
 

@@ -31,6 +31,7 @@
   --t3: 68px;                               /* 16 · φ³  */
   --t4: 110px;                              /* 16 · φ⁴  */
   --golden-line: 38.2svh;                   /* 1 / φ² of the viewport height */
+  --nav-x: 40px;                            /* header side padding — identical to the Framer pages' header */
   --golden-top: 23.6svh;                    /* 1 / φ³ — where the large N hangs on wide screens */
 
   /* monogram frame (110 : 360 proportion). Wide screens: a large N, 52% of the viewport tall
@@ -62,11 +63,14 @@ a { color: inherit; }
   z-index: 50;
   display: flex;
   justify-content: space-between;          /* niya · Works · Resume · Contact, equal gaps between them */
-  align-items: baseline;
+  align-items: center;
   gap: var(--t1);
-  padding: 28px var(--m) 0;
+  /* same box as the Framer pages' header (18px / 40px, 60px tall), so it doesn't jump between pages */
+  min-height: 60px;
+  padding: 18px var(--nav-x);
   font-size: var(--t0);
-  letter-spacing: -.005em;
+  font-weight: 600;
+  letter-spacing: -.03em;
   color: var(--nav-ink);
   transition: color .3s ease;
   pointer-events: none;            /* only the links themselves are interactive */
@@ -77,8 +81,8 @@ a { color: inherit; }
 .brand {
   text-decoration: none;
   font-weight: 600;
-  font-size: 19px;
-  letter-spacing: -.02em;
+  font-size: 24px;
+  letter-spacing: -.03em;
 }
 .brand sup { font-size: .55em; font-weight: 500; margin-left: 2px; vertical-align: .9em; }
 .topbar a:not(.brand) {
@@ -134,10 +138,11 @@ a { color: inherit; }
   100% { transform: translate(0, 0); }
 }
 
-/* discipline stack — left margin column; on wide screens its top shares the N's top line (1/φ³) */
+/* discipline stack — left edge lines up with "niya ®" in the header; on wide screens its top shares
+   the N's top line (1/φ³) */
 .disciplines {
   position: absolute;
-  left: var(--m);
+  left: var(--nav-x);
   top: var(--golden-top);
   margin: 0; padding: 0; list-style: none;
   font-size: var(--t1);
@@ -377,7 +382,7 @@ a { color: inherit; }
 }
 
 @media (max-width: 720px) {
-  :root { --t1: 19px; }
+  :root { --t1: 19px; --nav-x: 20px; }
   .topbar { gap: 18px; font-size: 14px; }
   .hnm {
     --hnm-word-scale: .62;
