@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Re-apply this site's customisations on top of a fresh Framer mirror.
+
+    python3 update_from_live.py "$PWD/fresh"         # mirror https://exact-writers-550027.framer.app
+    python3 apply_customisations.py fresh .          # landing page + Works tweaks + home links
+
+Customisations:
+  1. index.html is the hand-built "Narratives by Niya" landing page (index.html, css/, js/, public/
+     from SOURCE) instead of Framer's home page.
+  2. Works page: "Start a Project" uses the landing page's crimson gradient and is centred under the
+     project grid; footer "niya" sits bottom-left with "Back to top" centred.
+  3. Every Framer page: links to "/" do a real page load, so they reach the landing page instead of
+     Framer switching to its own home in place.
+  4. Niya's name, email and n® tab icon instead of the template's; every link opens in the same tab.
+     (needs _assets/images/niya-favicon-black.png and niya-favicon-white.png in the site folder)
+"""
+import os, shutil, sys
+
+WORKS_CSS = '<style id="niya-works-overrides">\n/* ---- Works page tweaks (layered over the Framer export) ---------------------------------- */\n\n/* "Start a Project": the landing page\'s background (crimson → oxblood → obsidian),\n   centred under the project grid */\n.framer-1j7yz38 { position: relative; min-height: 38px; }\n.framer-1j7yz38 .framer-7nll4z-container {\n  position: absolute !important;\n  left: 50%;\n  top: 50%;\n  transform: translate(-50%, -50%);\n  z-index: 1;\n}\n.framer-1l7i6r3, .framer-1l7i6r3 .framer-xg0jle {\n  background-image: linear-gradient(180deg, #5A080D 0%, #1A0204 62%, #080808 100%) !important;\n}\n.framer-1l7i6r3 .framer-text { color: #F5F0EB !important; }\n\n/* Footer: "niya ®" in the bottom-left corner; "Back to top" moves to the bottom centre\n   (desktop + tablet layouts; the phone layout stacks and is left as designed) */\n.framer-1aqeehi:not(.framer-v-17un3n4) .framer-uax2wp {   /* same height as Framer placed it, moved to the left edge */\n  left: 0 !important;\n  right: auto !important;\n  transform: translateY(-50%) !important;   /* Framer centres it with translate(-50%, -50%) */\n}\n.framer-1aqeehi:not(.framer-v-17un3n4) .framer-18xnluq { justify-content: center !important; }   /* Back to top: centred, still in flow */\n</style>\n'
+HOME_LINK_JS = '<script id="niya-home-link">\n/* The home page is the hand-built "Narratives by Niya" landing page, not a Framer page.\n   Framer would otherwise switch to its own home in place, so links to "/" do a real load. */\n(function () {\n  function isHome(href) {\n    try { var u = new URL(href, location.href); return u.origin === location.origin && /^\\/(index(\\.html)?)?$/.test(u.pathname); }\n    catch (e) { return false; }\n  }\n  document.addEventListener("click", function (e) {\n    var a = e.target.closest && e.target.closest("a[href]");\n    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank") return;\n    if (isHome(a.href)) { e.preventDefault(); e.stopImmediatePropagation(); location.assign(a.href); }\n  }, true);\n  addEventListener("popstate", function () { if (isHome(location.href)) location.reload(); });\n})();\n</script>\n'
+
+
+# 4. Niya's details instead of the Framer template's (titles, descriptions, email, tab icon),
+#    and every link opens in the same tab — same as the earlier fixes on the previous site
+TEXT_FIXES = [
+    ("Taylor — Thoughtful Digital Design &amp; Creative Experiences", "Niya Sharma Portfolio"),
+    ("Taylor — Thoughtful Digital Design & Creative Experiences", "Niya Sharma Portfolio"),
+    (" - Taylor", " - Niya Sharma Portfolio"),
+    ("Taylor is a multidisciplinary designer", "Niya Sharma is a multidisciplinary designer"),
+    ("Taylor ®", "niya ®"),
+    ("hello@kimadavidson.com", "sharmaniya450@gmail.com"),
+    ("openInNewTab:!0", "openInNewTab:!1"),
+    ("_assets/assets/HY9RFrO8Ge48685IeHZvaMJUVG8.png", "_assets/images/niya-favicon-black.png"),   # favicon Framer sets on page change
+    ("_assets/assets/O85MjnkhMQXd7ZLBRLasJAIKxhg.png", "_assets/images/niya-favicon-white.png"),
+]
+ICON_FIXES = [
+    ("_assets/images/HY9RFrO8Ge48685IeHZvaMJUVG8.png", "_assets/images/niya-favicon-black.png"),
+    ("_assets/images/O85MjnkhMQXd7ZLBRLasJAIKxhg.png", "_assets/images/niya-favicon-white.png"),
+]
+import re as _re
+def brand_fixes(site):
+    n = 0
+    for root, _, files in os.walk(site):
+        if "/.git" in root:
+            continue
+        for f in files:
+            if not f.endswith((".html", ".mjs", ".json")):
+                continue
+            path = os.path.join(root, f)
+            s = open(path, encoding="utf-8").read()
+            t = s
+            for a, b in TEXT_FIXES:
+                t = t.replace(a, b)
+            if f.endswith(".html"):
+                for a, b in ICON_FIXES:
+                    t = t.replace(a, b)
+                t = _re.sub(r'\s+target="_blank"', "", t)          # same tab for every link
+            if t != s:
+                open(path, "w", encoding="utf-8").write(t)
+                n += 1
+    print(f"brand fixes applied to {n} files")
+
+def main(site, source):
+    site, source = os.path.abspath(site), os.path.abspath(source)
+    # 1. landing page
+    if site != source:
+        shutil.copyfile(os.path.join(source, "index.html"), os.path.join(site, "index.html"))
+        for d in ("css", "js", "public"):
+            shutil.rmtree(os.path.join(site, d), ignore_errors=True)
+            shutil.copytree(os.path.join(source, d), os.path.join(site, d))
+    # 2 + 3. Framer pages
+    n = 0
+    for root, _, files in os.walk(site):
+        if "_assets" in root or "/.git" in root:
+            continue
+        for f in files:
+            if not f.endswith(".html"):
+                continue
+            path = os.path.join(root, f)
+            if os.path.relpath(path, site) == "index.html":
+                continue
+            h = open(path, encoding="utf-8").read()
+            if 'id="niya-home-link"' not in h:
+                h = h.replace("<head>", "<head>" + HOME_LINK_JS, 1)
+            if os.path.relpath(path, site) == "work.html" and 'id="niya-works-overrides"' not in h:
+                h = h.replace("</head>", WORKS_CSS + "</head>", 1)
+            open(path, "w", encoding="utf-8").write(h)
+            n += 1
+    print(f"landing page installed, {n} Framer pages patched")
+    brand_fixes(site)
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit("usage: apply_customisations.py <site_folder> <landing_source_folder>")
+    main(sys.argv[1], sys.argv[2])

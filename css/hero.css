@@ -1,0 +1,400 @@
+/* ==========================================================================
+   Narratives by Niya — landing page
+   Golden-ratio system (φ = 1.618):
+     · page margin        = viewport width / φ⁶   (≈ 5.57vw)
+     · type scale         = 16 · φⁿ → 16 · 26 · 42 · 68 · 110
+     · hero golden line   = 1/φ² of the viewport height (38.2%): the N hangs from it,
+                            the discipline stack sits on it, and the N is exactly one
+                            golden band tall (38.2% → 76.4%)
+     · about section      = 38.2% / 61.8% columns, portrait is a golden rectangle (1 : φ)
+   ========================================================================== */
+
+:root {
+  --crimson: #5A080D;
+  --oxblood: #1A0204;
+  --obsidian: #080808;
+  --frame: #FFFFFF;
+  --ink: #F5F0EB;                 /* warm off-white for type on the hero */
+  --ink-muted: rgba(245, 240, 235, .62);
+  --paper: #FFFFFF;               /* light sections, as in the Framer site */
+  --charcoal: #121212;            /* type on light sections */
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* golden ratio */
+  --phi: 1.618;
+  --m: clamp(20px, 5.57vw, 88px);          /* page margin: vw / φ⁶ */
+  --t-1: 13px;                              /* 16 / φ^0.5, labels */
+  --t0: 16px;
+  --t1: 26px;                               /* 16 · φ   */
+  --t2: 42px;                               /* 16 · φ²  */
+  --t3: 68px;                               /* 16 · φ³  */
+  --t4: 110px;                              /* 16 · φ⁴  */
+  --golden-line: 38.2svh;                   /* 1 / φ² of the viewport height */
+  --golden-top: 23.6svh;                    /* 1 / φ³ — where the large N hangs on wide screens */
+
+  /* monogram frame (110 : 360 proportion). Wide screens: a large N, 52% of the viewport tall
+     (up to 520px), hanging from the 1/φ³ line. Narrower screens override this below. */
+  --hnm-h: clamp(220px, min(52svh, 74vw), 520px);
+  --hnm-w: calc(var(--hnm-h) * 110 / 360);
+  --hnm-gap: calc(var(--hnm-h) * 36 / 360);
+  --hnm-border: 4px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--charcoal);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+
+/* ------------------------------------------------------------ top bar (fixed) */
+.topbar {
+  --nav-ink: var(--ink);
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  align-items: baseline;
+  gap: var(--t1);
+  padding: 28px var(--m) 0;
+  font-size: var(--t0);
+  letter-spacing: -.005em;
+  color: var(--nav-ink);
+  transition: color .3s ease;
+  pointer-events: none;            /* only the links themselves are interactive */
+}
+.topbar a { pointer-events: auto; }
+/* over the light sections: white + difference blend → reads black on white and white over the dark portrait */
+.topbar.on-light { --nav-ink: #FFFFFF; mix-blend-mode: difference; }
+.brand {
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: -.02em;
+}
+.brand sup { font-size: .55em; font-weight: 500; margin-left: 2px; vertical-align: .9em; }
+.topbar a:not(.brand) {
+  text-decoration: none;
+  justify-self: start;
+  position: relative;
+}
+.topbar a:last-child { justify-self: end; }
+.topbar a:not(.brand)::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: -3px; height: 1px;
+  background: currentColor;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.topbar a:not(.brand):hover::after,
+.topbar a:focus-visible::after { transform: scaleX(1); }
+.topbar a:focus-visible { outline: none; }
+
+/* ---------------------------------------------------------------- hero */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--ink);
+  /* deep crimson → oxblood → obsidian */
+  background:
+    radial-gradient(120% 85% at 50% 0%, var(--crimson) 0%, rgba(90, 8, 13, .55) 38%, transparent 70%),
+    linear-gradient(180deg, var(--crimson) 0%, var(--oxblood) 58%, var(--obsidian) 100%);
+}
+
+/* fine film grain: SVG fractal noise, overlaid and gently re-seeded */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-3%, 2%); }
+  40%  { transform: translate(2%, -3%); }
+  60%  { transform: translate(-2%, -1%); }
+  80%  { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* discipline stack — left margin column; on wide screens its top shares the N's top line (1/φ³) */
+.disciplines {
+  position: absolute;
+  left: var(--m);
+  top: var(--golden-top);
+  margin: 0; padding: 0; list-style: none;
+  font-size: var(--t1);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+
+/* monogram — hangs from the 1/φ³ line on wide screens, centred on the page */
+.hero__stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--golden-top);
+  display: flex;
+  justify-content: center;
+}
+
+/* ============================================ HeroNMonogram component */
+.hnm {
+  position: relative;
+  overflow: visible;                     /* the rotated diagonal is never clipped by the wrapper */
+  display: grid;
+  justify-items: center;
+  /* wordmark sits under the N; its box height ≈ cap height (text-box trims to the caps) */
+  --hnm-word-gap: clamp(16px, 2.4svh, 24px);
+  --hnm-word-scale: 1;
+  --hnm-word-h: calc(var(--hnm-word-size, 54px) * var(--hnm-word-scale) * .73);
+  /* the hover area stays centred on the N and is widened (by JS) to reach over the wordmark */
+  width: max(var(--hnm-comp-w, 0px), calc(var(--hnm-w) * 3 + var(--hnm-gap) * 2));
+  max-width: calc(100vw - 32px);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: default;
+}
+.hnm:focus-visible .hnm__stage { outline: 1px dashed rgba(245, 240, 235, .45); outline-offset: 18px; }
+
+.hnm__stage {
+  position: relative;
+  overflow: visible;
+  width: calc(var(--hnm-w) * 3 + var(--hnm-gap) * 2);
+  height: var(--hnm-h);
+  will-change: transform;
+}
+
+.hnm__frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  width: var(--hnm-w);
+  height: var(--hnm-h);
+  border: var(--hnm-border) solid var(--frame);
+  background: var(--frame);
+  transform: translate3d(-50%, -50%, 0);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  z-index: 2;                              /* pillars sit in front of the diagonal */
+  outline: none;
+}
+.hnm__frame--center { z-index: 1; }
+
+/* The centre stroke is cut flat on the pillars' top and bottom lines so the N's
+   top and bottom read as single straight edges; horizontally nothing is clipped. */
+.hnm__diagonal {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: visible;
+  clip-path: inset(0 -100vmax);
+}
+
+.hnm__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity .45s ease;           /* separating: illustrations return */
+}
+
+/* State 2 — solid white N */
+.hnm.is-assembled .hnm__art { opacity: 0; transition: opacity .25s ease; }
+/* State 3 — peek a single stroke */
+.hnm.is-assembled .hnm__frame.is-peek .hnm__art { opacity: 1; }
+
+/* Phones / no-hover devices — a static showcase: the N arrives assembled with all three
+   buildings visible inside its strokes, no labels, no interaction */
+.hnm--static.is-assembled .hnm__art { opacity: 1; transition: none; }
+.hnm--static .hnm__plate { display: none; }
+.hnm--static, .hnm--static .hnm__frame { cursor: default; }
+.hnm--static:focus-visible .hnm__stage { outline: none; }
+
+/* "ARRATIVES × Niya" — beside the N's bottom-right foot, caps on the N's bottom edge
+   (the N itself never moves sideways; phones put the wordmark under the N, see below) */
+.hnm__wordmark {
+  position: absolute;
+  left: calc(50% + var(--hnm-foot-x, 200px));
+  /* Inter at line-height 1 puts the baseline 0.137em above the line box's bottom; pull the box
+     down by that much so ARRATIVES' caps stand exactly on the N's bottom edge */
+  bottom: -.137em;
+  margin: 0;
+  display: block;                          /* one line: ARRATIVES; "× Niya" hangs below it */
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: calc(var(--hnm-word-size, 54px) * var(--hnm-word-scale));
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+.hnm__arratives {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+/* "× Niya" — its own line under ARRATIVES, right-aligned to the S */
+.hnm__by {
+  position: absolute;
+  top: calc(100% + .08em);
+  right: .194em;                           /* ARRATIVES' trailing 0.14em tracking, in this font size */
+  font-size: .72em;                        /* Niya: clearly legible under ARRATIVES */
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: .32em;
+}
+.hnm__cross { font-weight: 300; opacity: .75; }   /* × — a collaboration mark, not decoration */
+
+/* Building label — only while one stroke is peeked, centred directly under that stroke.
+   Same type family as the wordmark: name in the ARRATIVES voice, place + coordinates quieter. */
+.hnm__plate {
+  position: absolute;
+  /* under the N, centred on the peeked stroke */
+  top: calc(100% + clamp(16px, 2.4svh, 24px));
+  left: calc(50% + var(--hnm-plate-x, 0px));
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity .25s ease, transform .25s ease;
+  pointer-events: none;
+}
+.hnm__plate-name {
+  font-size: var(--t-1);
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.hnm__plate-place {
+  font-size: var(--t-1);
+  font-weight: 400;
+  letter-spacing: .01em;
+  opacity: .82;
+}
+.hnm__plate-coords {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+  opacity: .6;
+}
+.hnm.is-peeking .hnm__plate { opacity: .9; transform: translate(-50%, 0); }
+
+/* ---------------------------------------------------------- about section */
+.about {
+  background: var(--paper);
+  color: var(--charcoal);
+  padding: calc(var(--m) * var(--phi)) var(--m);
+}
+.about__rule { height: 1px; background: var(--charcoal); opacity: .9; margin: 0 0 calc(var(--m) * .618); border: 0; }
+.about__grid {
+  display: grid;
+  grid-template-columns: 38.2fr 61.8fr;          /* golden split */
+  gap: var(--m);
+  align-items: center;
+}
+.about__portrait {
+  margin: 0;
+  aspect-ratio: 1 / 1.618;                        /* golden rectangle */
+  max-height: 86svh;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1c1c1c;
+}
+.about__portrait img { width: 100%; height: 100%; object-fit: cover; }
+.about__statement {
+  margin: 0;
+  max-width: 18em;
+  font-size: clamp(28px, 2.92vw, var(--t2));       /* 42px at desktop */
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.025em;
+}
+
+/* ---------------------------------------------------------------- footer */
+.footer {
+  background: var(--paper);
+  color: var(--charcoal);
+  padding: calc(var(--m) * .618) var(--m) calc(var(--m) * .5);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: var(--t1);
+  font-size: var(--t-1);
+}
+.footer a { text-decoration: none; }
+.footer a:hover, .footer a:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
+.footer__top { justify-self: start; display: inline-flex; gap: .4em; align-items: center; }
+.footer__mark {
+  margin: 0;
+  font-size: clamp(56px, 7.64vw, var(--t4));       /* 110px at desktop */
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: .9;
+}
+.footer__mark sup { font-size: .42em; font-weight: 500; vertical-align: .95em; margin-left: .06em; }
+.footer__links { justify-self: end; display: grid; gap: 4px; text-align: right; margin: 0; padding: 0; list-style: none; }
+
+/* ------------------------------------------------------------- medium + small */
+/* Below 1100px the large N would reach the discipline column, so the hero returns to the
+   stacked golden layout: disciplines sit ON the 1/φ² line and a smaller N hangs from it. */
+@media (max-width: 1100px) {
+  :root { --hnm-h: clamp(200px, min(38.2svh, 74vw), 380px); }
+  .disciplines { top: calc(var(--golden-line) - var(--t1)); transform: translateY(-100%); }
+  .hero__stage { top: var(--golden-line); }
+}
+
+@media (max-width: 720px) {
+  :root { --t1: 19px; }
+  .topbar { grid-template-columns: 1fr auto auto auto; gap: 18px; font-size: 14px; }
+  .topbar a:not(.brand) { justify-self: end; }
+  .hnm {
+    --hnm-word-scale: .62;
+    --hnm-word-gap: 14px;
+    padding-bottom: calc(var(--hnm-word-gap) + var(--hnm-word-h));   /* room for the wordmark below */
+  }
+  .hnm__wordmark { left: 50%; bottom: auto; top: calc(100% + var(--hnm-word-gap)); translate: -50% 0; }
+  .about__grid { grid-template-columns: 1fr; }
+  .about__portrait { max-height: 70svh; }
+  .footer { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .footer__top, .footer__links { justify-self: center; text-align: center; }
+  .footer__links { grid-auto-flow: column; gap: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero::after { animation: none; }
+  .hnm__art, .hnm__plate { transition-duration: .01s !important; }
+}

@@ -4,7 +4,7 @@
     python3 serve.py            # http://localhost:8000
     python3 serve.py 3000       # custom port
 
-/contact -> contact.html, /work/braven -> work/braven.html, /contact.html redirects to /contact
+/about -> about.html, /work/braven -> work/braven.html, /about.html redirects to /about
 (Framer's runtime routes by URL path, so it needs the clean form).
 """
 import http.server, os, sys, urllib.parse

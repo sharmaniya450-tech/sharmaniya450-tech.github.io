@@ -2,7 +2,7 @@
 """Mirror niyasharma.framer.website into a local folder."""
 import os, re, sys, urllib.request, urllib.parse, concurrent.futures as cf
 
-SITE = "https://niyasharma.framer.website"
+SITE = "https://exact-writers-550027.framer.app"
 OUT = sys.argv[1]
 ASSET = os.path.join(OUT, "_assets")
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh) site-mirror"}
