@@ -334,7 +334,7 @@ a { color: inherit; }
 }
 .about__portrait {
   margin: 0;
-  aspect-ratio: 1 / 1.618;                        /* golden rectangle */
+  aspect-ratio: 1000 / 1175;                      /* the portrait's own shape: head to elbows, no empty backdrop */
   max-height: 86svh;
   border-radius: 12px;
   overflow: hidden;
