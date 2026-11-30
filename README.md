@@ -21,7 +21,9 @@ Open http://localhost:8000. The server gives clean URLs like the live site (`/wo
    - In the footer, "niya ®" sits bottom-left and "Back to top" is centred.
 3. **Home links:** every Framer page sends links to `/` through a real page load, so they reach the landing page. Otherwise Framer would switch to its old home page in place.
 
-All three live in `apply_customisations.py`.
+4. **Header:** the first header item on every page reads "Home" (instead of the "niya ®" logo) and links to the landing page. The footer keeps "niya ®".
+
+All four live in `apply_customisations.py`.
 
 ## Updating after you change the Framer site
 

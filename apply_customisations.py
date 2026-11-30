@@ -11,7 +11,8 @@ Customisations:
      project grid; footer "niya" sits bottom-left with "Back to top" centred.
   3. Every Framer page: links to "/" do a real page load, so they reach the landing page instead of
      Framer switching to its own home in place.
-  4. Niya's name, email and n® tab icon instead of the template's; every link opens in the same tab.
+  4. Niya's name, email and n® tab icon instead of the template's; every link opens in the same tab;
+     the header logo "niya ®" reads "Home", sized like the other header links.
      (needs _assets/images/niya-favicon-black.png and niya-favicon-white.png in the site folder)
 """
 import os, shutil, sys
@@ -30,6 +31,7 @@ TEXT_FIXES = [
     ("Taylor ®", "niya ®"),
     ("hello@kimadavidson.com", "sharmaniya450@gmail.com"),
     ("openInNewTab:!0", "openInNewTab:!1"),
+    ('"data-styles-preset":`DzRUycpY7`,children:`niya ®`', '"data-styles-preset":`DzRUycpY7`,children:`Home`'),   # header logo → Home
     ("_assets/assets/HY9RFrO8Ge48685IeHZvaMJUVG8.png", "_assets/images/niya-favicon-black.png"),   # favicon Framer sets on page change
     ("_assets/assets/O85MjnkhMQXd7ZLBRLasJAIKxhg.png", "_assets/images/niya-favicon-white.png"),
 ]
@@ -38,6 +40,11 @@ ICON_FIXES = [
     ("_assets/images/O85MjnkhMQXd7ZLBRLasJAIKxhg.png", "_assets/images/niya-favicon-white.png"),
 ]
 import re as _re
+HEADER_HOME_CSS = """<style id="niya-header-home">
+/* header: "Home" in place of the niya logo, same size and weight as Works / Resume / Contact */
+[data-framer-name="Logo"] .framer-text { font-size: 16px !important; font-weight: 600 !important; letter-spacing: -0.03em !important; line-height: 1.2 !important; }
+</style>
+"""
 def brand_fixes(site):
     n = 0
     for root, _, files in os.walk(site):
@@ -55,6 +62,10 @@ def brand_fixes(site):
                 for a, b in ICON_FIXES:
                     t = t.replace(a, b)
                 t = _re.sub(r'\s+target="_blank"', "", t)          # same tab for every link
+                # header logo "niya ®" → "Home", sized like the other header links
+                t = _re.sub(r'(data-styles-preset="DzRUycpY7"[^>]*>)niya ®(</a>)', r"\1Home\2", t)
+                if 'id="niya-header-home"' not in t and os.path.basename(path) not in ("index.html", "404.html"):
+                    t = t.replace("</head>", HEADER_HOME_CSS + "</head>", 1)
             if t != s:
                 open(path, "w", encoding="utf-8").write(t)
                 n += 1
