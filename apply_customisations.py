@@ -31,6 +31,8 @@ TEXT_FIXES = [
     ("Taylor ®", "niya ®"),
     ("hello@kimadavidson.com", "sharmaniya450@gmail.com"),
     ("openInNewTab:!0", "openInNewTab:!1"),
+    ("href:`https://www.behance.net/`", "href:`https://www.behance.net/c9276ac3`"),   # placeholder socials in the menu → Niya's
+    ("href:`https://www.linkedin.com/`", "href:`https://www.linkedin.com/in/niya-sharma-326697139/`"),
     ('"data-styles-preset":`DzRUycpY7`,children:`niya ®`', '"data-styles-preset":`DzRUycpY7`,children:`Home`'),   # header logo → Home
     ("_assets/assets/HY9RFrO8Ge48685IeHZvaMJUVG8.png", "_assets/images/niya-favicon-black.png"),   # favicon Framer sets on page change
     ("_assets/assets/O85MjnkhMQXd7ZLBRLasJAIKxhg.png", "_assets/images/niya-favicon-white.png"),
