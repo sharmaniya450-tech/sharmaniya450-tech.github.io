@@ -138,6 +138,14 @@
   transform: translateY(-50%) !important;   /* Framer centres it with translate(-50%, -50%) */
 }
 .framer-1aqeehi:not(.framer-v-17un3n4) .framer-18xnluq { justify-content: center !important; }   /* Back to top: centred, still in flow */
+
+/* Left "About me" column scrolls on its own: show a slim, always-visible scrollbar so that reads.
+   (scrollbar-width must not be "none"/"thin" or Chrome ignores the ::-webkit-scrollbar styling) */
+section.framer-m9zj5a[data-framer-name="Left"] { scrollbar-width: auto !important; scrollbar-color: auto !important; }
+section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar { width: 6px !important; height: 0 !important; }
+section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-track { background: rgba(18, 18, 18, .06); border-radius: 3px; }
+section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-thumb { background: rgba(18, 18, 18, .34) !important; border-radius: 3px; }
+section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-thumb:hover { background: rgba(18, 18, 18, .55) !important; }
 </style>
 </head>
 <body>
