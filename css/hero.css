@@ -60,8 +60,8 @@ a { color: inherit; }
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
+  display: flex;
+  justify-content: space-between;          /* niya · Works · Resume · Contact, equal gaps between them */
   align-items: baseline;
   gap: var(--t1);
   padding: 28px var(--m) 0;
@@ -378,8 +378,7 @@ a { color: inherit; }
 
 @media (max-width: 720px) {
   :root { --t1: 19px; }
-  .topbar { grid-template-columns: 1fr auto auto auto; gap: 18px; font-size: 14px; }
-  .topbar a:not(.brand) { justify-self: end; }
+  .topbar { gap: 18px; font-size: 14px; }
   .hnm {
     --hnm-word-scale: .62;
     --hnm-word-gap: 14px;
