@@ -115,6 +115,12 @@
 <style>#__framer-badge-container{display:none!important}</style><style id="niya-header-home">
 /* header: "Home" in place of the niya logo, same size and weight as Works / Resume / Contact */
 [data-framer-name="Logo"] .framer-text { font-size: 16px !important; font-weight: 600 !important; letter-spacing: -0.03em !important; line-height: 1.2 !important; }
+/* see-through header variants get a solid white bar so the page doesn't clash with the links when scrolling under them.
+   ("... Fill" variants already have their own background.) "Mobile - White" sits on the all-white Works page, so it
+   switches to black text on that bar. */
+[data-framer-name$=" - Black"]:has(> [data-framer-name="Menu"]),
+[data-framer-name="Mobile - White"]:has(> [data-framer-name="Menu"]) { background-color: #FFFFFF !important; }
+[data-framer-name="Mobile - White"]:has(> [data-framer-name="Menu"]) .framer-text { color: #000000 !important; --framer-text-color: #000000 !important; }
 /* the page you're on: a solid 2px line under its header link. Drawn as its own element (not text-decoration)
    so every browser shows it. Framer flags the current link; the script below also marks Works on project pages
    and keeps the mark right after Framer's in-page navigation. */
