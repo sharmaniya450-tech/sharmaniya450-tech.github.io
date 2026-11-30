@@ -39,8 +39,9 @@ const NARROW = matchMedia("(max-width: 720px)");
 const INTRO_KEY = "hnm-intro-played";
 const INTRO_DELAY_MS = 700;              // a beat with the three buildings apart before the N forms
 /**
- * Phones and other no-hover devices: no hover means no reveal, so the monogram is shown
- * already assembled, with all three buildings visible inside the N, and no interaction.
+ * Phones and other no-hover devices: no hover means no reveal, so the N forms on its own
+ * (once per visit), the drawings fade out to a solid white N, and there is no interaction.
+ * On phones (≤720px) the finished N is shown at 60% opacity (hero.css).
  */
 const STATIC = matchMedia("(max-width: 720px), (hover: none)");
 
@@ -100,9 +101,11 @@ export class HeroNMonogram {
 
     root.innerHTML = `
       <div class="hnm__stage">
-        ${frame(this.frames[0], 0)}
-        <div class="hnm__diagonal">${frame(this.frames[1], 1)}</div>
-        ${frame(this.frames[2], 2)}
+        <div class="hnm__letter">
+          ${frame(this.frames[0], 0)}
+          <div class="hnm__diagonal">${frame(this.frames[1], 1)}</div>
+          ${frame(this.frames[2], 2)}
+        </div>
         <p class="hnm__wordmark" aria-hidden="true">
           <span class="hnm__arratives">Arratives</span><span class="hnm__by"><span class="hnm__cross">×</span><span class="hnm__niya">Niya</span></span>
         </p>
