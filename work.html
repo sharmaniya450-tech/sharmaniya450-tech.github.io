@@ -144,6 +144,30 @@
 section.framer-m9zj5a[data-framer-name="Left"] { scrollbar-width: auto !important; scrollbar-color: auto !important; }
 section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar { width: 6px !important; height: 0 !important; }
 section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-track { background: rgba(18, 18, 18, .06); border-radius: 3px; }
+@media (min-width: 1200px) {
+  /* Desktop: the inner content block does the scrolling instead of the column, so the bar can sit
+     right beside the text. The column's own box is untouched, so the Works grid doesn't move:
+     the content block gives up 28px on its right and its right padding drops by the same 28px,
+     which keeps the text exactly as wide as before and leaves the bar 12px from it. */
+  section.framer-m9zj5a[data-framer-name="Left"] { overflow: hidden !important; }
+  section.framer-m9zj5a[data-framer-name="Left"] > .framer-74adsv {
+    height: 100%;
+    overflow-y: auto;
+    width: calc(100% - 28px) !important;
+    align-self: flex-start;
+    justify-content: flex-start !important;   /* Framer centres the children; capped height would push the top out of reach */
+    margin-right: 28px;
+    padding-right: 12px !important;
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  section.framer-m9zj5a[data-framer-name="Left"] > .framer-74adsv > * { flex-shrink: 0; }
+  section.framer-m9zj5a[data-framer-name="Left"] > .framer-74adsv::-webkit-scrollbar { width: 6px; }
+  /* the track starts level with "About me." (below the client-logo carousel) */
+  section.framer-m9zj5a[data-framer-name="Left"] > .framer-74adsv::-webkit-scrollbar-track { background: rgba(18, 18, 18, .06); border-radius: 3px; margin-top: 231px; margin-bottom: 24px; }
+  section.framer-m9zj5a[data-framer-name="Left"] > .framer-74adsv::-webkit-scrollbar-thumb { background: rgba(18, 18, 18, .34); border-radius: 3px; }
+  section.framer-m9zj5a[data-framer-name="Left"] > .framer-74adsv::-webkit-scrollbar-thumb:hover { background: rgba(18, 18, 18, .55); }
+}
 section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-thumb { background: rgba(18, 18, 18, .34) !important; border-radius: 3px; }
 section.framer-m9zj5a[data-framer-name="Left"]::-webkit-scrollbar-thumb:hover { background: rgba(18, 18, 18, .55) !important; }
 </style>
