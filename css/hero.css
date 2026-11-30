@@ -72,12 +72,13 @@ a { color: inherit; }
   font-weight: 600;
   letter-spacing: -.03em;
   color: var(--nav-ink);
-  transition: color .3s ease;
+  transition: color .3s ease, background-color .3s ease;
   pointer-events: none;            /* only the links themselves are interactive */
 }
 .topbar a { pointer-events: auto; }
 /* over the light sections: white + difference blend → reads black on white and white over the dark portrait */
-.topbar.on-light { --nav-ink: #FFFFFF; mix-blend-mode: difference; }
+/* over the light sections: a solid white bar with dark links, like the Framer pages, so content scrolling underneath doesn't clash */
+.topbar.on-light { --nav-ink: var(--charcoal); background: var(--paper); }
 .brand {
   text-decoration: none;
   font-weight: 600;
