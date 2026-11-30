@@ -41,7 +41,7 @@ const INTRO_DELAY_MS = 700;              // a beat with the three buildings apar
 /**
  * Phones and other no-hover devices: no hover means no reveal, so the N forms on its own
  * (once per visit), the drawings fade out to a solid white N, and there is no interaction.
- * On phones (≤720px) the finished N is shown at 60% opacity (hero.css).
+ * On phones (≤720px) the finished N is shown at 30% opacity (hero.css).
  */
 const STATIC = matchMedia("(max-width: 720px), (hover: none)");
 
